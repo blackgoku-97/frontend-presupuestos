@@ -18,7 +18,7 @@ Este proyecto es un frontend desarrollado en React + TypeScript + Vite que funci
 - 	Validaciones visuales en formularios.
 - 	Navegación fluida con React Router.
 - 	Componentes reutilizables y tipados estrictos con TypeScript.
-- 	Dashboard inicial con métricas simples (conteo de clientes y presupuestos).# Frontend - Gestor de        Presupuestos.
+- 	Dashboard inicial con métricas simples (conteo de clientes y presupuestos).
 
 ---
 
