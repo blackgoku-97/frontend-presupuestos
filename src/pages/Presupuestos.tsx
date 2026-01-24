@@ -7,7 +7,7 @@ import {
 } from "../services/db";
 import Table, { type Column } from "../components/Table";
 import PresupuestoForm from "../components/PresupuestoForm";
-import Alert from "../components/Alert";
+import { Toaster, toast } from "react-hot-toast";
 
 interface Presupuesto {
   id: number;
@@ -30,10 +30,7 @@ export default function Presupuestos() {
   const [descripcion, setDescripcion] = useState("");
   const [monto, setMonto] = useState<number>(0);
   const [fecha, setFecha] = useState("");
-  const [alert, setAlert] = useState<{
-    type: "success" | "error";
-    message: string;
-  } | null>(null);
+  const [presupuestoToDelete, setPresupuestoToDelete] = useState<Presupuesto | null>(null);
 
   const cargarPresupuestos = async () => {
     const data = await getPresupuestos();
@@ -58,18 +55,16 @@ export default function Presupuestos() {
     setFecha(presupuesto.fecha);
   };
 
-  const handleDelete = async (presupuesto: Presupuesto) => {
+  const handleDelete = async () => {
+    if (!presupuestoToDelete) return;
     try {
-      if (confirm(`¿Eliminar presupuesto "${presupuesto.descripcion}"?`)) {
-        await deletePresupuesto(presupuesto.id);
-        setAlert({
-          type: "success",
-          message: "Presupuesto eliminado correctamente",
-        });
-        cargarPresupuestos();
-      }
+      await deletePresupuesto(presupuestoToDelete.id);
+      setPresupuestos((prev) => prev.filter((p) => p.id !== presupuestoToDelete.id));
+      toast.success("Presupuesto eliminado correctamente");
     } catch {
-      setAlert({ type: "error", message: "Error al eliminar presupuesto" });
+      toast.error("Error al eliminar presupuesto");
+    } finally {
+      setPresupuestoToDelete(null);
     }
   };
 
@@ -84,10 +79,7 @@ export default function Presupuestos() {
         monto,
         fecha,
       });
-      setAlert({
-        type: "success",
-        message: "Presupuesto actualizado correctamente",
-      });
+      toast.success("Presupuesto actualizado correctamente");
       setEditing(null);
       setClienteId(null);
       setDescripcion("");
@@ -95,7 +87,7 @@ export default function Presupuestos() {
       setFecha("");
       cargarPresupuestos();
     } catch {
-      setAlert({ type: "error", message: "Error al actualizar presupuesto" });
+      toast.error("Error al actualizar presupuesto");
     }
   };
 
@@ -109,17 +101,17 @@ export default function Presupuestos() {
 
   return (
     <div className="p-6 space-y-6">
+      <Toaster position="top-right" />
       <h1 className="text-2xl font-bold">Presupuestos</h1>
-      {alert && <Alert type={alert.type} message={alert.message} />}
+
       <PresupuestoForm
         onSuccess={() => {
           cargarPresupuestos();
-          setAlert({
-            type: "success",
-            message: "Presupuesto creado correctamente",
-          });
+          toast.success("Presupuesto creado correctamente");
         }}
       />
+
+      {/* Modal de edición */}
       {editing && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
           <form
@@ -164,13 +156,13 @@ export default function Presupuestos() {
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 rounded bg-gray-300"
+                className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded bg-blue-600 text-white"
+                className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700"
               >
                 Guardar
               </button>
@@ -178,12 +170,41 @@ export default function Presupuestos() {
           </form>
         </div>
       )}
+
+      {/* Tabla */}
       <Table
         columns={columns}
         data={presupuestos}
         onEdit={handleEdit}
-        onDelete={handleDelete}
+        onDelete={(presupuesto) => setPresupuestoToDelete(presupuesto)}
       />
+
+      {/* Modal de confirmación para eliminar */}
+      {presupuestoToDelete && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+          <div className="bg-white p-6 rounded shadow space-y-4 w-96">
+            <h2 className="text-lg font-semibold">Confirmar eliminación</h2>
+            <p>
+              ¿Seguro que deseas eliminar el presupuesto{" "}
+              <span className="font-bold">{presupuestoToDelete.descripcion}</span>?
+            </p>
+            <div className="flex justify-end space-x-2">
+              <button
+                onClick={() => setPresupuestoToDelete(null)}
+                className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={handleDelete}
+                className="px-4 py-2 rounded bg-red-600 text-white hover:bg-red-700"
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
