@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
+import { getClientes, deleteCliente } from "../services/db";
 import Table, { type Column } from "../components/Table";
 import ClienteForm from "../components/ClienteForm";
 import Alert from "../components/Alert";
@@ -13,10 +13,14 @@ interface Cliente {
 
 export default function Clientes() {
   const [clientes, setClientes] = useState<Cliente[]>([]);
-  const [alert, setAlert] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [alert, setAlert] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
 
-  const cargarClientes = () => {
-    api.get("/clientes").then(res => setClientes(res.data));
+  const cargarClientes = async () => {
+    const data = await getClientes();
+    setClientes(data);
   };
 
   useEffect(() => {
@@ -26,8 +30,11 @@ export default function Clientes() {
   const handleDelete = async (cliente: Cliente) => {
     try {
       if (confirm(`¿Eliminar cliente ${cliente.nombre}?`)) {
-        await api.delete(`/clientes/${cliente.id}`);
-        setAlert({ type: "success", message: "Cliente eliminado correctamente" });
+        await deleteCliente(cliente.id);
+        setAlert({
+          type: "success",
+          message: "Cliente eliminado correctamente",
+        });
         cargarClientes();
       }
     } catch {
@@ -46,7 +53,15 @@ export default function Clientes() {
     <div className="p-6 space-y-6">
       <h1 className="text-2xl font-bold">Clientes</h1>
       {alert && <Alert type={alert.type} message={alert.message} />}
-      <ClienteForm onSuccess={() => { cargarClientes(); setAlert({ type: "success", message: "Cliente creado correctamente" }); }} />
+      <ClienteForm
+        onSuccess={() => {
+          cargarClientes();
+          setAlert({
+            type: "success",
+            message: "Cliente creado correctamente",
+          });
+        }}
+      />
       <Table columns={columns} data={clientes} onDelete={handleDelete} />
     </div>
   );

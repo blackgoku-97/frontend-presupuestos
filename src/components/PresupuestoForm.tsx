@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import api from "../services/api";
+import { getClientes, addPresupuesto } from "../services/db";
 
 interface Cliente {
   id: number;
@@ -18,40 +18,77 @@ export default function PresupuestoForm({ onSuccess }: Props) {
   const [fecha, setFecha] = useState("");
 
   useEffect(() => {
-    api.get("/clientes").then(res => setClientes(res.data));
+    // Cargar clientes desde IndexedDB
+    getClientes().then(setClientes);
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clienteId) return;
-    await api.post("/presupuestos", {
+
+    await addPresupuesto({
       cliente_id: clienteId,
       descripcion,
       monto,
       fecha,
     });
-    setDescripcion(""); setMonto(0); setFecha("");
+
+    // limpiar inputs
+    setDescripcion("");
+    setMonto(0);
+    setFecha("");
+
+    // notificar al padre
     onSuccess();
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 bg-white p-4 rounded shadow">
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 bg-white p-4 rounded shadow"
+    >
       <h2 className="text-lg font-semibold">Nuevo Presupuesto</h2>
       <select
         className="w-full border p-2 rounded"
         value={clienteId ?? ""}
-        onChange={e => setClienteId(Number(e.target.value))}
+        onChange={(e) => setClienteId(Number(e.target.value))}
         required
       >
         <option value="">Seleccione un cliente</option>
-        {clientes.map(c => (
-          <option key={c.id} value={c.id}>{c.nombre}</option>
+        {clientes.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.nombre}
+          </option>
         ))}
       </select>
-      <input className="w-full border p-2 rounded" placeholder="Descripción" value={descripcion} onChange={e => setDescripcion(e.target.value)} required />
-      <input type="number" className="w-full border p-2 rounded" placeholder="Monto" value={monto} onChange={e => setMonto(Number(e.target.value))} required />
-      <input type="date" className="w-full border p-2 rounded" value={fecha} onChange={e => setFecha(e.target.value)} required />
-      <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Guardar</button>
+      <input
+        className="w-full border p-2 rounded"
+        placeholder="Descripción"
+        value={descripcion}
+        onChange={(e) => setDescripcion(e.target.value)}
+        required
+      />
+      <input
+        type="number"
+        className="w-full border p-2 rounded"
+        placeholder="Monto"
+        value={monto}
+        onChange={(e) => setMonto(Number(e.target.value))}
+        required
+      />
+      <input
+        type="date"
+        className="w-full border p-2 rounded"
+        value={fecha}
+        onChange={(e) => setFecha(e.target.value)}
+        required
+      />
+      <button
+        type="submit"
+        className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+      >
+        Guardar
+      </button>
     </form>
   );
 }

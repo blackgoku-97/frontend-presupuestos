@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
+import { getClientes, getPresupuestos } from "../services/db";
 import DashboardCard from "../components/DashboardCard";
 
 export default function Dashboard() {
@@ -7,8 +7,11 @@ export default function Dashboard() {
   const [presupuestosCount, setPresupuestosCount] = useState(0);
 
   useEffect(() => {
-    api.get("/clientes").then(res => setClientesCount(res.data.length));
-    api.get("/presupuestos").then(res => setPresupuestosCount(res.data.length));
+    // Cargar clientes y presupuestos desde IndexedDB
+    getClientes().then((clientes) => setClientesCount(clientes.length));
+    getPresupuestos().then((presupuestos) =>
+      setPresupuestosCount(presupuestos.length)
+    );
   }, []);
 
   return (

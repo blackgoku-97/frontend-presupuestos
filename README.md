@@ -1,16 +1,15 @@
 # Frontend - Gestor de Presupuestos
-
-Este proyecto es un frontend desarrollado en React + TypeScript + Vite que se conecta al backend de presupuestos. Permite gestionar clientes y presupuestos con una interfaz moderna y profesional.
+Este proyecto es un frontend desarrollado en React + TypeScript + Vite que funciona de manera independiente, sin necesidad de backend. Permite gestionar clientes y presupuestos con una interfaz moderna y profesional, almacenando los datos directamente en el navegador mediante IndexedDB.
 
 ---
 
 🚀 Características
 - 	Interfaz limpia y responsiva con Tailwind CSS.
-- 	CRUD completo de Clientes y Presupuestos conectado al backend.
+- 	CRUD completo de Clientes y Presupuestos con persistencia local en IndexedDB.
 - 	Validaciones visuales en formularios.
 - 	Navegación fluida con React Router.
 - 	Componentes reutilizables y tipados estrictos con TypeScript.
-- 	Dashboard inicial con métricas simples.
+- 	Dashboard inicial con métricas simples (conteo de clientes y presupuestos).# Frontend - Gestor de        Presupuestos.
 
 ---
 
@@ -58,7 +57,7 @@ http://localhost:5173
 - 	Vite
 - 	Tailwind CSS
 - 	React Router
-- 	Axios
+- 	IndexedDB (librería idb)
 
 ## 📂 Estructura del Proyecto
 ```
@@ -68,7 +67,7 @@ frontend-presupuestos/
 │   ├── assets/
 │   ├── components/       # Componentes reutilizables
 │   ├── pages/            # Vistas principales (Clientes, Presupuestos, Dashboard)
-│   ├── services/         # Conexión con backend (Axios)
+│   ├── services/         # Persistencia local con IndexedDB
 │   ├── App.tsx           # Componente raíz
 │   └── main.tsx          # Punto de entrada
 │   ├── index.css         # Estilos Globales
@@ -86,7 +85,8 @@ frontend-presupuestos/
 ```
 
 ## 📌 Notas
-- 	Este frontend está pensado para integrarse con el backend en Node.js/Express.
+- 	Este frontend ahora funciona sin backend, gracias a la persistencia local en IndexedDB.
+- 	Puede desplegarse fácilmente en Vercel, Netlify o GitHub Pages.
 
 ## 📄 Licencia
 Este proyecto está bajo la licencia MIT.

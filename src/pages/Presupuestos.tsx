@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
+import {
+  getPresupuestos,
+  deletePresupuesto,
+  updatePresupuesto,
+  getClientes,
+} from "../services/db";
 import Table, { type Column } from "../components/Table";
 import PresupuestoForm from "../components/PresupuestoForm";
 import Alert from "../components/Alert";
@@ -25,15 +30,24 @@ export default function Presupuestos() {
   const [descripcion, setDescripcion] = useState("");
   const [monto, setMonto] = useState<number>(0);
   const [fecha, setFecha] = useState("");
-  const [alert, setAlert] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [alert, setAlert] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
 
-  const cargarPresupuestos = () => {
-    api.get("/presupuestos").then(res => setPresupuestos(res.data));
+  const cargarPresupuestos = async () => {
+    const data = await getPresupuestos();
+    setPresupuestos(data);
+  };
+
+  const cargarClientes = async () => {
+    const data = await getClientes();
+    setClientes(data);
   };
 
   useEffect(() => {
     cargarPresupuestos();
-    api.get("/clientes").then(res => setClientes(res.data));
+    cargarClientes();
   }, []);
 
   const handleEdit = (presupuesto: Presupuesto) => {
@@ -47,8 +61,11 @@ export default function Presupuestos() {
   const handleDelete = async (presupuesto: Presupuesto) => {
     try {
       if (confirm(`¿Eliminar presupuesto "${presupuesto.descripcion}"?`)) {
-        await api.delete(`/presupuestos/${presupuesto.id}`);
-        setAlert({ type: "success", message: "Presupuesto eliminado correctamente" });
+        await deletePresupuesto(presupuesto.id);
+        setAlert({
+          type: "success",
+          message: "Presupuesto eliminado correctamente",
+        });
         cargarPresupuestos();
       }
     } catch {
@@ -60,13 +77,17 @@ export default function Presupuestos() {
     e.preventDefault();
     if (!editing || !clienteId) return;
     try {
-      await api.put(`/presupuestos/${editing.id}`, {
+      await updatePresupuesto({
+        id: editing.id,
         cliente_id: clienteId,
         descripcion,
         monto,
         fecha,
       });
-      setAlert({ type: "success", message: "Presupuesto actualizado correctamente" });
+      setAlert({
+        type: "success",
+        message: "Presupuesto actualizado correctamente",
+      });
       setEditing(null);
       setClienteId(null);
       setDescripcion("");
@@ -90,28 +111,79 @@ export default function Presupuestos() {
     <div className="p-6 space-y-6">
       <h1 className="text-2xl font-bold">Presupuestos</h1>
       {alert && <Alert type={alert.type} message={alert.message} />}
-      <PresupuestoForm onSuccess={() => { cargarPresupuestos(); setAlert({ type: "success", message: "Presupuesto creado correctamente" }); }} />
+      <PresupuestoForm
+        onSuccess={() => {
+          cargarPresupuestos();
+          setAlert({
+            type: "success",
+            message: "Presupuesto creado correctamente",
+          });
+        }}
+      />
       {editing && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <form onSubmit={handleUpdate} className="bg-white p-6 rounded shadow space-y-4 w-96">
+          <form
+            onSubmit={handleUpdate}
+            className="bg-white p-6 rounded shadow space-y-4 w-96"
+          >
             <h2 className="text-lg font-semibold">Editar Presupuesto</h2>
-            <select className="w-full border p-2 rounded" value={clienteId ?? ""} onChange={e => setClienteId(Number(e.target.value))} required>
+            <select
+              className="w-full border p-2 rounded"
+              value={clienteId ?? ""}
+              onChange={(e) => setClienteId(Number(e.target.value))}
+              required
+            >
               <option value="">Seleccione un cliente</option>
-              {clientes.map(c => (
-                <option key={c.id} value={c.id}>{c.nombre}</option>
+              {clientes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre}
+                </option>
               ))}
             </select>
-            <input className="w-full border p-2 rounded" value={descripcion} onChange={e => setDescripcion(e.target.value)} required />
-            <input type="number" className="w-full border p-2 rounded" value={monto} onChange={e => setMonto(Number(e.target.value))} required />
-            <input type="date" className="w-full border p-2 rounded" value={fecha} onChange={e => setFecha(e.target.value)} required />
+            <input
+              className="w-full border p-2 rounded"
+              value={descripcion}
+              onChange={(e) => setDescripcion(e.target.value)}
+              required
+            />
+            <input
+              type="number"
+              className="w-full border p-2 rounded"
+              value={monto}
+              onChange={(e) => setMonto(Number(e.target.value))}
+              required
+            />
+            <input
+              type="date"
+              className="w-full border p-2 rounded"
+              value={fecha}
+              onChange={(e) => setFecha(e.target.value)}
+              required
+            />
             <div className="flex justify-end space-x-2">
-              <button type="button" onClick={() => setEditing(null)} className="px-4 py-2 rounded bg-gray-300">Cancelar</button>
-              <button type="submit" className="px-4 py-2 rounded bg-blue-600 text-white">Guardar</button>
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="px-4 py-2 rounded bg-gray-300"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded bg-blue-600 text-white"
+              >
+                Guardar
+              </button>
             </div>
           </form>
         </div>
       )}
-      <Table columns={columns} data={presupuestos} onEdit={handleEdit} onDelete={handleDelete} />
+      <Table
+        columns={columns}
+        data={presupuestos}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
     </div>
   );
 }
