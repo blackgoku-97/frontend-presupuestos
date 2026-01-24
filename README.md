@@ -1,6 +1,15 @@
 # Frontend - Gestor de Presupuestos
 Este proyecto es un frontend desarrollado en React + TypeScript + Vite que funciona de manera independiente, sin necesidad de backend. Permite gestionar clientes y presupuestos con una interfaz moderna y profesional, almacenando los datos directamente en el navegador mediante IndexedDB.
 
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/TailwindCSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![IndexedDB](https://img.shields.io/badge/IndexedDB-3C3C3C?style=for-the-badge&logo=googlechrome&logoColor=white)
+
+👉 **[Ver demo en Vercel](https://frontend-presupuestos-delta.vercel.app/)**
+
 ---
 
 🚀 Características
