@@ -100,7 +100,7 @@ export default function Presupuestos() {
   ];
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 bg-gray-900 text-gray-100 min-h-screen">
       <Toaster position="top-right" />
       <h1 className="text-2xl font-bold">Presupuestos</h1>
 
@@ -111,16 +111,15 @@ export default function Presupuestos() {
         }}
       />
 
-      {/* Modal de edición */}
       {editing && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center">
           <form
             onSubmit={handleUpdate}
-            className="bg-white p-6 rounded shadow space-y-4 w-96"
+            className="bg-gray-800 text-gray-100 p-6 rounded-lg shadow-lg space-y-4 w-96"
           >
             <h2 className="text-lg font-semibold">Editar Presupuesto</h2>
             <select
-              className="w-full border p-2 rounded"
+              className="w-full border border-gray-700 p-2 rounded bg-gray-700 text-gray-100"
               value={clienteId ?? ""}
               onChange={(e) => setClienteId(Number(e.target.value))}
               required
@@ -133,21 +132,23 @@ export default function Presupuestos() {
               ))}
             </select>
             <input
-              className="w-full border p-2 rounded"
+              className="w-full border border-gray-700 p-2 rounded bg-gray-700 text-gray-100 placeholder-gray-400"
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}
               required
+              placeholder="Descripción"
             />
             <input
               type="number"
-              className="w-full border p-2 rounded"
+              className="w-full border border-gray-700 p-2 rounded bg-gray-700 text-gray-100 placeholder-gray-400"
               value={monto}
               onChange={(e) => setMonto(Number(e.target.value))}
               required
+              placeholder="Monto"
             />
             <input
               type="date"
-              className="w-full border p-2 rounded"
+              className="w-full border border-gray-700 p-2 rounded bg-gray-700 text-gray-100"
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
               required
@@ -156,7 +157,7 @@ export default function Presupuestos() {
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
+                className="px-4 py-2 rounded bg-gray-600 hover:bg-gray-500"
               >
                 Cancelar
               </button>
@@ -171,7 +172,6 @@ export default function Presupuestos() {
         </div>
       )}
 
-      {/* Tabla */}
       <Table
         columns={columns}
         data={presupuestos}
@@ -179,10 +179,9 @@ export default function Presupuestos() {
         onDelete={(presupuesto) => setPresupuestoToDelete(presupuesto)}
       />
 
-      {/* Modal de confirmación para eliminar */}
       {presupuestoToDelete && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="bg-white p-6 rounded shadow space-y-4 w-96">
+        <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center">
+          <div className="bg-gray-800 text-gray-100 p-6 rounded-lg shadow-lg space-y-4 w-96">
             <h2 className="text-lg font-semibold">Confirmar eliminación</h2>
             <p>
               ¿Seguro que deseas eliminar el presupuesto{" "}
@@ -191,7 +190,7 @@ export default function Presupuestos() {
             <div className="flex justify-end space-x-2">
               <button
                 onClick={() => setPresupuestoToDelete(null)}
-                className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
+                className="px-4 py-2 rounded bg-gray-600 hover:bg-gray-500"
               >
                 Cancelar
               </button>

@@ -95,6 +95,7 @@ frontend-presupuestos/
 
 ## 📌 Notas
 - 	Este frontend ahora funciona sin backend, gracias a la persistencia local en IndexedDB.
+-   Modo oscuro completo y consistente en toda la interfaz.
 - 	Puede desplegarse fácilmente en Vercel, Netlify o GitHub Pages.
 
 ## 📄 Licencia

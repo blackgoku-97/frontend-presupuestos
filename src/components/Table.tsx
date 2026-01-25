@@ -17,27 +17,40 @@ export default function Table<T extends { id: number }>({
   onDelete,
 }: TableProps<T>) {
   return (
-    <table className="table-auto w-full border-collapse border border-gray-300">
+    <table className="table-auto w-full border-collapse border border-gray-300 dark:border-gray-700">
       <thead>
-        <tr className="bg-gray-100">
+        <tr className="bg-gray-100 dark:bg-gray-800">
           {columns.map((col, idx) => (
-            <th key={idx} className="border px-4 py-2 text-left">
+            <th
+              key={idx}
+              className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-left text-gray-900 dark:text-gray-100"
+            >
               {col.header}
             </th>
           ))}
-          {(onEdit || onDelete) && <th className="border px-4 py-2">Acciones</th>}
+          {(onEdit || onDelete) && (
+            <th className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-gray-900 dark:text-gray-100">
+              Acciones
+            </th>
+          )}
         </tr>
       </thead>
       <tbody>
         {data.map((row) => (
-          <tr key={row.id} className="hover:bg-gray-50">
+          <tr
+            key={row.id}
+            className="hover:bg-gray-50 dark:hover:bg-gray-700"
+          >
             {columns.map((col, idx) => (
-              <td key={idx} className="border px-4 py-2">
+              <td
+                key={idx}
+                className="border border-gray-300 dark:border-gray-700 px-4 py-2 text-gray-900 dark:text-gray-100"
+              >
                 {String(row[col.accessor] ?? "")}
               </td>
             ))}
             {(onEdit || onDelete) && (
-              <td className="border px-4 py-2 space-x-2">
+              <td className="border border-gray-300 dark:border-gray-700 px-4 py-2 space-x-2">
                 {onEdit && (
                   <button
                     onClick={() => onEdit(row)}
